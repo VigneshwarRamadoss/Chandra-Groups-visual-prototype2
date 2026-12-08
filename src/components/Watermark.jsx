@@ -2,7 +2,7 @@ import React from 'react';
 // Logo centred on a padded transparent tile (public/the-dot-watermark-tile.png) so repeats have breathing room
 const TILE_URL = `${import.meta.env.BASE_URL}the-dot-watermark-tile.png`;
 
-// Repeating logo tile, angled -20deg, 6% opacity, behind content, never clickable.
+// Repeating logo tile, angled -20deg, 3% opacity, behind content, never clickable.
 export default function Watermark({ fixed = false, tile = 150 }) {
   return (
     <div
@@ -18,7 +18,7 @@ export default function Watermark({ fixed = false, tile = 150 }) {
           width: '200%',
           height: '200%',
           transform: 'rotate(-20deg)',
-          opacity: 0.06,
+          opacity: 0.03,
           backgroundImage: `url("${TILE_URL}")`,
           backgroundRepeat: 'repeat',
           backgroundSize: `${tile}px ${tile}px`,
