@@ -46,3 +46,4 @@ A clickable, front-end-only visual prototype built by **The Dot** to demonstrate
 ---
 
 *Prototype by The Dot*
+
