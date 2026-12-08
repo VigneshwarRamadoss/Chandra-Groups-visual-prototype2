@@ -75,7 +75,7 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
             role="status"
             className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950"
           >
-            <p className="font-semibold text-[#075E54]">
+            <p className="break-words [overflow-wrap:anywhere] font-semibold text-[#075E54]">
               Thank you, {thankYou.customerName}!
             </p>
             <p className="mt-1 text-sm text-emerald-900">
@@ -244,9 +244,31 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
               rows={3}
               placeholder="Tell us briefly what you need..."
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#075E54]"
+              onChange={(e) => {
+                setMessage(e.target.value);
+                if (errors.message) {
+                  setErrors((prev) => ({ ...prev, message: '' }));
+                }
+              }}
+              aria-invalid={Boolean(errors.message)}
+              aria-describedby={
+                errors.message ? 'enquiry-message-error' : undefined
+              }
+              className={`mt-1 block w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors ${
+                errors.message
+                  ? 'border-red-500 bg-red-50/40'
+                  : 'border-slate-300 bg-white focus:border-[#075E54]'
+              }`}
             />
+            {errors.message && (
+              <p
+                id="enquiry-message-error"
+                role="alert"
+                className="mt-1 text-xs font-medium text-red-600"
+              >
+                {errors.message}
+              </p>
+            )}
           </div>
 
           <button

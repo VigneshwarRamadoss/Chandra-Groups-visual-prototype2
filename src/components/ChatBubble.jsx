@@ -33,7 +33,7 @@ export default function ChatBubble({ type, text, time }) {
           </svg>
         )}
 
-        <p className="break-words whitespace-pre-wrap">{text}</p>
+        <p className="break-words [overflow-wrap:anywhere] whitespace-pre-wrap">{text}</p>
 
         <div className="mt-0.5 flex items-center justify-end gap-1 text-[10.5px] leading-none text-[#667781]">
           <span>{time}</span>

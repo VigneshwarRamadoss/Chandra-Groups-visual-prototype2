@@ -27,16 +27,16 @@ export default function TemplateBubble({
           <p className="font-bold text-[#111b21]">New lead #{lead.id}</p>
 
           <div className="mt-1 space-y-0.5 text-[14px] text-[#111b21]">
-            <p className="break-words">
+            <p className="break-words [overflow-wrap:anywhere]">
               <span className="font-medium text-[#3b4a54]">Name:</span> {lead.name}
             </p>
-            <p className="break-words">
+            <p className="break-words [overflow-wrap:anywhere]">
               <span className="font-medium text-[#3b4a54]">Phone:</span> {lead.phone}
             </p>
-            <p className="break-words">
+            <p className="break-words [overflow-wrap:anywhere]">
               <span className="font-medium text-[#3b4a54]">Service:</span> {lead.service}
             </p>
-            <p className="break-words">
+            <p className="break-words [overflow-wrap:anywhere]">
               <span className="font-medium text-[#3b4a54]">Message:</span> {lead.message}
             </p>
             <p className="pt-0.5 text-[12.5px] text-[#54656f]">

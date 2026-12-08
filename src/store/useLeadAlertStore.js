@@ -55,13 +55,24 @@ export function normalizePhone(rawPhone) {
   return rawPhone.replace(/\D/g, '');
 }
 
-export function validateEnquiry({ name, phone }) {
+export function canonicalPhoneKey(rawPhone) {
+  const digits = normalizePhone(rawPhone);
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return digits.slice(2);
+  }
+  return digits;
+}
+
+export function validateEnquiry({ name, phone, message }) {
   const errors = {};
   const trimmedName = (name || '').trim();
   const trimmedPhone = (phone || '').trim();
+  const trimmedMessage = (message || '').trim();
 
   if (!trimmedName) {
     errors.name = 'Please enter your name.';
+  } else if (trimmedName.length > 60) {
+    errors.name = 'Name must be 60 characters or fewer.';
   }
 
   if (!trimmedPhone) {
@@ -73,6 +84,10 @@ export function validateEnquiry({ name, phone }) {
     if (digits.length < 10 || digits.length > 15) {
       errors.phone = 'Phone number must be between 10 and 15 digits.';
     }
+  }
+
+  if (trimmedMessage.length > 300) {
+    errors.message = 'Message must be 300 characters or fewer.';
   }
 
   return errors;
@@ -97,7 +112,7 @@ export function useLeadAlertStore() {
   }, []);
 
   const submitEnquiry = useCallback(({ name, phone, service, message, spamField }) => {
-    const errors = validateEnquiry({ name, phone });
+    const errors = validateEnquiry({ name, phone, message });
     if (Object.keys(errors).length > 0) {
       return { ok: false, errors };
     }
@@ -107,8 +122,8 @@ export function useLeadAlertStore() {
       return { ok: true, silentReject: true };
     }
 
-    const digits = normalizePhone(phone);
-    if (submittedPhonesRef.current.has(digits)) {
+    const phoneKey = canonicalPhoneKey(phone);
+    if (submittedPhonesRef.current.has(phoneKey)) {
       return {
         ok: false,
         duplicate: true,
@@ -116,7 +131,7 @@ export function useLeadAlertStore() {
       };
     }
 
-    submittedPhonesRef.current.add(digits);
+    submittedPhonesRef.current.add(phoneKey);
 
     const leadId = nextLeadIdRef.current;
     nextLeadIdRef.current += 1;

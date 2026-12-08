@@ -136,7 +136,7 @@ export default function App() {
                 role="status"
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/95 px-4 py-3 text-sm text-emerald-950 shadow-2xs"
               >
-                <p>
+                <p className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
                   <span className="font-semibold text-[#075E54]">
                     Thank you, {thankYouBanner.name}!
                   </span>{' '}
