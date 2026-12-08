@@ -3,6 +3,8 @@ import { STAFF_MEMBERS, useLeadAlertStore } from './store/useLeadAlertStore';
 import EnquiryForm from './components/EnquiryForm';
 import PhoneFrame from './components/PhoneFrame';
 import LeadList from './components/LeadList';
+import Logo from './components/Logo';
+import Watermark from './components/Watermark';
 
 const TABS = [
   { id: 'form', label: 'Enquiry Form' },
@@ -49,21 +51,17 @@ export default function App() {
   return (
     <div className="relative flex min-h-screen flex-col bg-[#f4f6f5] text-slate-900">
       {/* Page-wide faint diagonal repeating "The Dot" watermark (~6% opacity) */}
-      <div
-        aria-hidden="true"
-        className="the-dot-watermark pointer-events-none fixed inset-0 z-0"
-      />
+      <div className="pointer-events-none fixed inset-0 z-0">
+        <Watermark fixed tile={170} />
+      </div>
 
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           {/* Brand + sample data label */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#075E54] px-2.5 py-1 text-sm font-bold tracking-tight text-white">
-              <span
-                aria-hidden="true"
-                className="inline-block h-2 w-2 rounded-full bg-emerald-300"
-              />
+            <span className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-slate-900">
+              <Logo height={28} />
               The Dot
             </span>
             <div>
@@ -192,8 +190,11 @@ export default function App() {
 
       {/* Mandatory Footer on every page */}
       <footer className="relative z-20 border-t border-slate-200 bg-white/95 py-3 text-center text-xs text-slate-600">
-        <span className="font-semibold text-slate-800">
-          Prototype by <span className="text-[#075E54]">The Dot</span>
+        <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+          <Logo height={18} />
+          <span>
+            Prototype by <span className="text-[#075E54]">The Dot</span>
+          </span>
         </span>
         <span className="mx-2 text-slate-300">|</span>
         <span>Demo with sample data. No real messages are sent.</span>

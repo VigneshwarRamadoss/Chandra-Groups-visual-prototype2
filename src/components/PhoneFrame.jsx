@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import ChatBubble from './ChatBubble';
 import TemplateBubble from './TemplateBubble';
+import Logo from './Logo';
+import Watermark from './Watermark';
 
 export default function PhoneFrame({
   staff,
@@ -38,10 +40,9 @@ export default function PhoneFrame({
       {/* Phone outer bezel */}
       <div className="relative flex h-[540px] flex-col overflow-hidden rounded-[28px] border-[5px] border-slate-800 bg-[#ECE5DD] shadow-lg">
         {/* Faint diagonal repeating "The Dot" watermark inside every phone frame */}
-        <div
-          aria-hidden="true"
-          className="the-dot-watermark-phone pointer-events-none absolute inset-0 z-20"
-        />
+        <div className="pointer-events-none absolute inset-0 z-20">
+          <Watermark tile={110} />
+        </div>
 
         {/* Phone status bar */}
         <div className="relative z-10 flex items-center justify-between bg-[#054c44] px-4 py-1 text-[11px] font-medium text-white/95">
@@ -185,8 +186,11 @@ export default function PhoneFrame({
         </div>
 
         {/* Mandatory "Prototype by The Dot" footer inside every phone frame */}
-        <div className="relative z-30 border-t border-slate-200 bg-white/95 py-1 text-center text-[10px] font-medium tracking-wide text-slate-600">
-          Prototype by <span className="font-bold text-[#075E54]">The Dot</span>
+        <div className="relative z-30 flex items-center justify-center gap-1 border-t border-slate-200 bg-white/95 py-1 text-[10px] font-medium tracking-wide text-slate-600">
+          <Logo height={12} />
+          <span>
+            Prototype by <span className="font-bold text-[#075E54]">The Dot</span>
+          </span>
         </div>
       </div>
     </section>
