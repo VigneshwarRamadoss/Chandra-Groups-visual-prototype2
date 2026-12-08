@@ -49,7 +49,7 @@ export default function App() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#f4f6f5] text-slate-900">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#f4f6f5] text-slate-900">
       {/* Page-wide faint diagonal repeating "The Dot" watermark (~6% opacity) */}
       <div className="pointer-events-none fixed inset-0 z-0">
         <Watermark fixed tile={170} />
@@ -68,7 +68,7 @@ export default function App() {
               <p className="text-sm font-bold leading-tight text-slate-900">
                 WhatsApp Lead Alert
               </p>
-              <p className="text-[11px] leading-tight text-slate-500">
+              <p className="text-[11px] leading-tight text-slate-600">
                 Demo with sample data. No real messages are sent.
               </p>
             </div>
@@ -88,7 +88,7 @@ export default function App() {
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                    className={`relative flex min-h-[44px] cursor-pointer items-center justify-center rounded-md px-2.5 py-2 text-xs font-semibold transition-colors sm:min-h-[36px] sm:px-3 sm:py-1.5 sm:text-sm ${
                       isActive
                         ? 'bg-[#075E54] text-white shadow-2xs'
                         : 'text-slate-700 hover:bg-white/70 hover:text-slate-900'
@@ -111,7 +111,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleReset}
-              className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 sm:text-sm"
+              className="min-h-[44px] cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 sm:min-h-[36px] sm:py-1.5 sm:text-sm"
             >
               Reset demo
             </button>
@@ -147,7 +147,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('form')}
-                  className="cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-[#075E54] ring-1 ring-emerald-300 hover:bg-emerald-100/60"
+                  className="min-h-[44px] cursor-pointer rounded-md bg-white px-3 py-2 text-xs font-semibold text-[#075E54] ring-1 ring-emerald-300 hover:bg-emerald-100/60 sm:min-h-[32px] sm:px-2.5 sm:py-1"
                 >
                   New enquiry
                 </button>
@@ -164,7 +164,7 @@ export default function App() {
                   lead. Everyone else sees it is already taken.
                 </p>
               </div>
-              <p className="text-xs text-slate-500 lg:hidden">
+              <p className="text-xs text-slate-600 lg:hidden">
                 Swipe sideways to view all 4 phones &rarr;
               </p>
             </div>

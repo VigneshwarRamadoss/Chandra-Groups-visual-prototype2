@@ -201,7 +201,7 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
                 {errors.phone}
               </p>
             ) : (
-              <p id="enquiry-phone-hint" className="mt-1 text-xs text-slate-500">
+              <p id="enquiry-phone-hint" className="mt-1 text-xs text-slate-600">
                 Enter 10 to 15 digits (sample numbers only).
               </p>
             )}
@@ -251,7 +251,7 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
 
           <button
             type="submit"
-            className="w-full cursor-pointer rounded-lg bg-[#075E54] px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#064e46] active:bg-[#05423b]"
+            className="min-h-[44px] w-full cursor-pointer rounded-lg bg-[#075E54] px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#064e46] active:bg-[#05423b]"
           >
             Submit enquiry
           </button>

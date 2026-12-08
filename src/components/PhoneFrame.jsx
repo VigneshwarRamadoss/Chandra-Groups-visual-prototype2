@@ -30,7 +30,7 @@ export default function PhoneFrame({
           <p className="truncate text-sm font-semibold text-slate-900">
             {staff.label}: {staff.name}
           </p>
-          <p className="text-xs text-slate-500">{staff.phone} (sample)</p>
+          <p className="text-xs text-slate-600">{staff.phone} (sample)</p>
         </div>
         <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-[#075E54] ring-1 ring-emerald-200">
           {staff.label}

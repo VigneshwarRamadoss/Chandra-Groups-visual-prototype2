@@ -1,6 +1,6 @@
 import React from 'react';
 
-// Base-aware path so it works under /Chandra-Groups-visual-prototype2/
+// Base-aware path so assets resolve from site root ("/") or any configured base
 export const LOGO_URL = `${import.meta.env.BASE_URL}the-dot-logo-black.png`;
 
 // Square logo, shown at a fixed pixel height with proportional width (never stretched)

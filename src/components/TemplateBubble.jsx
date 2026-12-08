@@ -27,13 +27,13 @@ export default function TemplateBubble({
           <p className="font-bold text-[#111b21]">New lead #{lead.id}</p>
 
           <div className="mt-1 space-y-0.5 text-[14px] text-[#111b21]">
-            <p>
+            <p className="break-words">
               <span className="font-medium text-[#3b4a54]">Name:</span> {lead.name}
             </p>
-            <p>
+            <p className="break-words">
               <span className="font-medium text-[#3b4a54]">Phone:</span> {lead.phone}
             </p>
-            <p>
+            <p className="break-words">
               <span className="font-medium text-[#3b4a54]">Service:</span> {lead.service}
             </p>
             <p className="break-words">
@@ -56,9 +56,9 @@ export default function TemplateBubble({
           onClick={onClaim}
           data-claim-lead={lead.id}
           data-staff-label={staffLabel}
-          className={`flex w-full items-center justify-center gap-1.5 rounded-b-lg border-t border-[#e9edef] bg-white px-3 py-2 text-[14px] font-medium shadow-xs transition-colors ${
+          className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-b-lg border-t border-[#e9edef] bg-white px-3 py-2.5 text-[14px] font-semibold shadow-xs transition-colors ${
             isClaimed
-              ? 'cursor-not-allowed bg-[#f7f8f9] text-[#8696a0]'
+              ? 'cursor-not-allowed bg-[#f7f8f9] text-[#54656f]'
               : 'cursor-pointer text-[#00A5F4] hover:bg-[#f0f9ff] active:bg-[#e0f2fe]'
           }`}
         >
