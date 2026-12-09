@@ -55,11 +55,13 @@ export function normalizePhone(rawPhone) {
 }
 
 export function canonicalPhoneKey(rawPhone) {
-  const digits = normalizePhone(rawPhone);
+  let digits = normalizePhone(rawPhone);
   if (digits.length === 12 && digits.startsWith('91')) {
-    return digits.slice(2);
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
   }
-  return digits;
+  return digits.length >= 10 ? digits.slice(-10) : digits;
 }
 
 const SIMPLE_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -188,7 +190,7 @@ export function useLeadAlertStore() {
     }));
     setIsTyping(true);
 
-    // 1-second typing animation before alerts arrive on all 5 owner phones
+    // 1.5-second typing / "Sent" window before alerts arrive as "Delivered" on all 5 owner phones
     const deliverTimerId = setTimeout(() => {
       const deliveredTime = formatCurrentTime();
       setIsTyping(false);
@@ -230,7 +232,7 @@ export function useLeadAlertStore() {
         }
         return nextChats;
       });
-    }, 1000);
+    }, 1500);
 
     pendingTimersRef.current.push(deliverTimerId);
 

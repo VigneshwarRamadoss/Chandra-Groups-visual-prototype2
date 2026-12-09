@@ -2,22 +2,23 @@ import React, { useState } from 'react';
 import PdfPreviewCard from './PdfPreviewCard';
 
 export default function EnquiryForm({
+  draft,
+  onDraftChange,
+  onClearDraft,
   onSubmitEnquiry,
   onGoToPhones,
   latestPdfLead,
 }) {
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [subject, setSubject] = useState('');
-  const [message, setMessage] = useState('');
-  // Hidden spam honeypot field
-  const [spamField, setSpamField] = useState('');
+  const { name, phone, email, subject, message, spamField } = draft;
 
   const [errors, setErrors] = useState({});
   const [duplicateMessage, setDuplicateMessage] = useState('');
   const [thankYou, setThankYou] = useState(null);
   const [generatedLead, setGeneratedLead] = useState(latestPdfLead || null);
+
+  function updateField(field, value) {
+    onDraftChange({ ...draft, [field]: value });
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -55,12 +56,7 @@ export default function EnquiryForm({
       setGeneratedLead(result.lead);
     }
 
-    setName('');
-    setPhone('');
-    setEmail('');
-    setSubject('');
-    setMessage('');
-    setSpamField('');
+    onClearDraft();
   }
 
   return (
@@ -136,7 +132,7 @@ export default function EnquiryForm({
               tabIndex={-1}
               autoComplete="off"
               value={spamField}
-              onChange={(e) => setSpamField(e.target.value)}
+              onChange={(e) => updateField('spamField', e.target.value)}
             />
           </div>
 
@@ -157,7 +153,7 @@ export default function EnquiryForm({
               placeholder="e.g. Ananya Rao"
               value={name}
               onChange={(e) => {
-                setName(e.target.value);
+                updateField('name', e.target.value);
                 if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
               }}
               aria-invalid={Boolean(errors.name)}
@@ -196,7 +192,7 @@ export default function EnquiryForm({
               placeholder="e.g. +91 90000 12345"
               value={phone}
               onChange={(e) => {
-                setPhone(e.target.value);
+                updateField('phone', e.target.value);
                 if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
                 if (duplicateMessage) setDuplicateMessage('');
               }}
@@ -242,7 +238,7 @@ export default function EnquiryForm({
               placeholder="e.g. ananya.sample@example.invalid"
               value={email}
               onChange={(e) => {
-                setEmail(e.target.value);
+                updateField('email', e.target.value);
                 if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
               }}
               aria-invalid={Boolean(errors.email)}
@@ -280,7 +276,7 @@ export default function EnquiryForm({
               placeholder="e.g. Site Visit Request"
               value={subject}
               onChange={(e) => {
-                setSubject(e.target.value);
+                updateField('subject', e.target.value);
                 if (errors.subject) {
                   setErrors((prev) => ({ ...prev, subject: '' }));
                 }
@@ -321,7 +317,7 @@ export default function EnquiryForm({
               placeholder="Tell us briefly what you need..."
               value={message}
               onChange={(e) => {
-                setMessage(e.target.value);
+                updateField('message', e.target.value);
                 if (errors.message) {
                   setErrors((prev) => ({ ...prev, message: '' }));
                 }

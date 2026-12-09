@@ -12,9 +12,19 @@ const TABS = [
   { id: 'phones', label: 'Owner Phones (5)' },
 ];
 
+const EMPTY_DRAFT = {
+  name: '',
+  phone: '',
+  email: '',
+  subject: '',
+  message: '',
+  spamField: '',
+};
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('form');
   const [formKey, setFormKey] = useState(0);
+  const [formDraft, setFormDraft] = useState(EMPTY_DRAFT);
   const [modalPdfLead, setModalPdfLead] = useState(null);
 
   const {
@@ -66,6 +76,7 @@ export default function App() {
   function handleReset() {
     resetDemo();
     setModalPdfLead(null);
+    setFormDraft(EMPTY_DRAFT);
     setFormKey((k) => k + 1);
     setActiveTab('form');
   }
@@ -146,6 +157,9 @@ export default function App() {
         {activeTab === 'form' && (
           <EnquiryForm
             key={formKey}
+            draft={formDraft}
+            onDraftChange={setFormDraft}
+            onClearDraft={() => setFormDraft(EMPTY_DRAFT)}
             onSubmitEnquiry={submitEnquiry}
             onGoToPhones={handleGoToPhones}
             latestPdfLead={activeLeadForLog}

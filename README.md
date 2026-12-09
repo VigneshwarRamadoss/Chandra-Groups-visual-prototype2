@@ -7,12 +7,13 @@ A clickable, front-end-only visual prototype built by **The Dot** to demonstrate
 
 ## What is included
 
-- **Enquiry Form** — Customer-facing form with validation for name (required) and phone (required, 10–15 digits), service dropdown, message field, hidden spam honeypot field, and duplicate phone detection (`"We already have your enquiry"`).
-- **Staff Phones (4)** — Four realistic WhatsApp-style phone frames (`Staff 1` to `Staff 4` with sample names and numbers). Submitting a valid enquiry triggers a 1-second typing animation across all four phones, followed by the `new_lead_alert` template bubble with a full-width **Claim lead** quick-reply button.
-- **Atomic Claim Flow** — First tap wins (`"Lead #105 is assigned to you"`), and all other staff see `"Lead #105 is already taken by Staff N"` with all claim buttons disabled.
-- **Lead List** — Live table showing ID, Name, Service, Status (`Notified` / `Assigned`), Claimed by, and Time, seeded with two sample older leads (`#103` and `#104`).
-- **Reset demo** — Clears new leads, phone chats, and duplicate-phone memory back to the starting state.
-- **The Dot Branding** — Faint diagonal repeating `"The Dot"` watermark on the page and inside every phone frame, plus the `"Prototype by The Dot"` footer on every page and inside every phone frame.
+- **Enquiry Form** — Customer-facing **Enquiry Form Submission** with Name (required, ≤ 60 chars), Mobile Number (required, 10–15 digits), Email Address (required, valid email), Subject (required, ≤ 80 chars), Message (optional, ≤ 300 chars), hidden spam honeypot field, and normalized duplicate phone protection (`9876543210`, `+91 98765 43210`, `919876543210`, and `09876543210` are treated as the same number and show `"We already have your enquiry"`). Form drafts are preserved while switching tabs and cleared on submit or reset.
+- **PDF Preview Card** — On submit, generates a unique Enquiry ID (`ENQ-0001`, …) and shows an **Enquiry Form Submission** PDF preview card with all 5 fields, Enquiry ID, date/time, and a **View 5 Owner Phones** button.
+- **Owner Phones (5)** — Five realistic WhatsApp-style phone frames (`Owner 1` to `Owner 5` with sample numbers). Submitting a valid enquiry triggers a brief `"Sent"` / typing state (~1.5s), followed by `"Delivered"` alerts with a clickable PDF attachment card and a full-width **Claim lead** quick-reply button.
+- **Atomic Claim Flow** — First tap wins (`"ENQ-0001 is assigned to you"`), and the other 4 owners see `"ENQ-0001 is already taken by Owner N at <time>"`. Once claimed, the Claim button and prompt hint are hidden on all 5 phones.
+- **Delivery Log** — Per-owner live status (`Sent` → `Delivered` → `Claimed`) and winner timestamp shown below the 5 owner phones.
+- **Reset demo** — Clears enquiries, chats, delivery logs, form draft, and duplicate-phone memory back to the starting state.
+- **The Dot Branding** — Logo in the header and footers, faint diagonal repeating logo watermark (3% opacity) on the page and inside every phone frame, and `"Prototype by The Dot"` footer on every page and inside every phone frame.
 
 ## Tech Stack
 
@@ -46,4 +47,3 @@ A clickable, front-end-only visual prototype built by **The Dot** to demonstrate
 ---
 
 *Prototype by The Dot*
-
