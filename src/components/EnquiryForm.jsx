@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
-import { SERVICE_OPTIONS } from '../store/useLeadAlertStore';
+import PdfPreviewCard from './PdfPreviewCard';
 
-export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
+export default function EnquiryForm({
+  onSubmitEnquiry,
+  onGoToPhones,
+  latestPdfLead,
+}) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [service, setService] = useState(SERVICE_OPTIONS[0]);
+  const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   // Hidden spam honeypot field
   const [spamField, setSpamField] = useState('');
@@ -12,6 +17,7 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
   const [errors, setErrors] = useState({});
   const [duplicateMessage, setDuplicateMessage] = useState('');
   const [thankYou, setThankYou] = useState(null);
+  const [generatedLead, setGeneratedLead] = useState(latestPdfLead || null);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -21,7 +27,8 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
     const result = onSubmitEnquiry({
       name,
       phone,
-      service,
+      email,
+      subject,
       message,
       spamField,
     });
@@ -36,37 +43,45 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
       return;
     }
 
-    // Success (or silent spam reject — looks identical to customer)
+    // Success (or silent spam reject — looks like success to the customer)
     setThankYou({
       customerName: name.trim(),
       leadId: result.lead ? result.lead.id : null,
       silentReject: Boolean(result.silentReject),
     });
 
+    if (!result.silentReject && result.lead) {
+      setGeneratedLead(result.lead);
+    }
+
     setName('');
     setPhone('');
-    setService(SERVICE_OPTIONS[0]);
+    setEmail('');
+    setSubject('');
     setMessage('');
     setSpamField('');
-
-    // For real leads, show the 4 staff phones so the 1s typing animation & alert are seen immediately
-    if (!result.silentReject && onGoToPhones) {
-      onGoToPhones(result.lead);
-    }
   }
 
   return (
-    <div className="mx-auto max-w-xl">
-      <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-6 shadow-sm sm:p-8">
+    <div className="mx-auto max-w-2xl space-y-5">
+      {generatedLead && (
+        <PdfPreviewCard
+          lead={generatedLead}
+          onViewPhones={() => onGoToPhones && onGoToPhones(generatedLead)}
+        />
+      )}
+
+      <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm sm:p-8">
         <div className="mb-6">
           <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-[#075E54] ring-1 ring-emerald-200">
-            Customer Enquiry Form
+            Google Form submission (simulated)
           </span>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-            Send us an enquiry
+            Google Form submission (simulated)
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Fill in your details below. Our team will be alerted right away.
+            Simulates a new client filling out your Google Form. Generates a
+            unique Enquiry ID, PDF preview, and alerts 5 staff phones.
           </p>
         </div>
 
@@ -79,8 +94,9 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
               Thank you, {thankYou.customerName}!
             </p>
             <p className="mt-1 text-sm text-emerald-900">
-              We have received your enquiry and a member of our team will reach
-              out shortly.
+              {thankYou.leadId
+                ? `Your Google Form submission (${thankYou.leadId}) has been recorded and a PDF summary was generated above.`
+                : 'Your Google Form submission has been received and our team will reach out shortly.'}
             </p>
           </div>
         )}
@@ -92,8 +108,8 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
           >
             <p className="text-sm font-semibold">{duplicateMessage}</p>
             <p className="mt-0.5 text-xs text-amber-900">
-              Your previous enquiry with this phone number is already with our
-              team.
+              Duplicate submission blocked — no second PDF or WhatsApp alert was
+              created.
             </p>
           </div>
         )}
@@ -128,7 +144,7 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
               htmlFor="enquiry-name"
               className="block text-sm font-medium text-slate-800"
             >
-              Full name <span className="text-red-600">*</span>
+              Name <span className="text-red-600">*</span>
             </label>
             <input
               id="enquiry-name"
@@ -144,7 +160,7 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
               }}
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? 'enquiry-name-error' : undefined}
-              className={`mt-1 block w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors ${
+              className={`mt-1 block min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors ${
                 errors.name
                   ? 'border-red-500 bg-red-50/40'
                   : 'border-slate-300 bg-white focus:border-[#075E54]'
@@ -161,13 +177,13 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
             )}
           </div>
 
-          {/* Phone */}
+          {/* Mobile Number */}
           <div>
             <label
               htmlFor="enquiry-phone"
               className="block text-sm font-medium text-slate-800"
             >
-              Phone number <span className="text-red-600">*</span>
+              Mobile Number <span className="text-red-600">*</span>
             </label>
             <input
               id="enquiry-phone"
@@ -186,7 +202,7 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
               aria-describedby={
                 errors.phone ? 'enquiry-phone-error' : 'enquiry-phone-hint'
               }
-              className={`mt-1 block w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors ${
+              className={`mt-1 block min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors ${
                 errors.phone
                   ? 'border-red-500 bg-red-50/40'
                   : 'border-slate-300 bg-white focus:border-[#075E54]'
@@ -207,27 +223,85 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
             )}
           </div>
 
-          {/* Service dropdown */}
+          {/* Email Address */}
           <div>
             <label
-              htmlFor="enquiry-service"
+              htmlFor="enquiry-email"
               className="block text-sm font-medium text-slate-800"
             >
-              Service
+              Email Address <span className="text-red-600">*</span>
             </label>
-            <select
-              id="enquiry-service"
-              name="service"
-              value={service}
-              onChange={(e) => setService(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#075E54]"
+            <input
+              id="enquiry-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="e.g. ananya.sample@example.invalid"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+              }}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'enquiry-email-error' : undefined}
+              className={`mt-1 block min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors ${
+                errors.email
+                  ? 'border-red-500 bg-red-50/40'
+                  : 'border-slate-300 bg-white focus:border-[#075E54]'
+              }`}
+            />
+            {errors.email && (
+              <p
+                id="enquiry-email-error"
+                role="alert"
+                className="mt-1 text-xs font-medium text-red-600"
+              >
+                {errors.email}
+              </p>
+            )}
+          </div>
+
+          {/* Subject */}
+          <div>
+            <label
+              htmlFor="enquiry-subject"
+              className="block text-sm font-medium text-slate-800"
             >
-              {SERVICE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+              Subject <span className="text-red-600">*</span>
+            </label>
+            <input
+              id="enquiry-subject"
+              name="subject"
+              type="text"
+              required
+              placeholder="e.g. Site Visit Request"
+              value={subject}
+              onChange={(e) => {
+                setSubject(e.target.value);
+                if (errors.subject) {
+                  setErrors((prev) => ({ ...prev, subject: '' }));
+                }
+              }}
+              aria-invalid={Boolean(errors.subject)}
+              aria-describedby={
+                errors.subject ? 'enquiry-subject-error' : undefined
+              }
+              className={`mt-1 block min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors ${
+                errors.subject
+                  ? 'border-red-500 bg-red-50/40'
+                  : 'border-slate-300 bg-white focus:border-[#075E54]'
+              }`}
+            />
+            {errors.subject && (
+              <p
+                id="enquiry-subject-error"
+                role="alert"
+                className="mt-1 text-xs font-medium text-red-600"
+              >
+                {errors.subject}
+              </p>
+            )}
           </div>
 
           {/* Message */}
@@ -275,11 +349,10 @@ export default function EnquiryForm({ onSubmitEnquiry, onGoToPhones }) {
             type="submit"
             className="min-h-[44px] w-full cursor-pointer rounded-lg bg-[#075E54] px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#064e46] active:bg-[#05423b]"
           >
-            Submit enquiry
+            Submit Google Form
           </button>
         </form>
       </div>
     </div>
   );
 }
-

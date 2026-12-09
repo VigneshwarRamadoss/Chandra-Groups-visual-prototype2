@@ -1,24 +1,43 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { STAFF_MEMBERS, useLeadAlertStore } from './store/useLeadAlertStore';
 import EnquiryForm from './components/EnquiryForm';
 import PhoneFrame from './components/PhoneFrame';
 import LeadList from './components/LeadList';
+import DeliveryLogPanel from './components/DeliveryLogPanel';
+import PdfPreviewCard from './components/PdfPreviewCard';
 import Logo from './components/Logo';
 import Watermark from './components/Watermark';
 
 const TABS = [
-  { id: 'form', label: 'Enquiry Form' },
-  { id: 'phones', label: 'Staff Phones (4)' },
-  { id: 'leads', label: 'Lead List' },
+  { id: 'form', label: 'Google Form' },
+  { id: 'phones', label: 'Staff Phones (5)' },
+  { id: 'leads', label: 'Owner View' },
 ];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('form');
-  const [thankYouBanner, setThankYouBanner] = useState(null);
   const [formKey, setFormKey] = useState(0);
+  const [modalPdfLead, setModalPdfLead] = useState(null);
 
-  const { leads, chats, isTyping, submitEnquiry, claimLead, resetDemo } =
-    useLeadAlertStore();
+  const {
+    leads,
+    chats,
+    deliveryLogs,
+    isTyping,
+    lastSubmittedLead,
+    submitEnquiry,
+    claimLead,
+    resetDemo,
+  } = useLeadAlertStore();
+
+  useEffect(() => {
+    if (!modalPdfLead) return;
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') setModalPdfLead(null);
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [modalPdfLead]);
 
   const leadsById = useMemo(() => {
     const map = {};
@@ -29,28 +48,38 @@ export default function App() {
   }, [leads]);
 
   const unclaimedCount = useMemo(
-    () => leads.filter((l) => l.status === 'Notified').length,
+    () => leads.filter((l) => l.status !== 'Assigned').length,
     [leads]
   );
 
-  function handleGoToPhones(newLead) {
-    setThankYouBanner({
-      leadId: newLead.id,
-      name: newLead.name,
-    });
+  const escalatedLeads = useMemo(
+    () => leads.filter((l) => l.ownerAlerted && l.status !== 'Assigned'),
+    [leads]
+  );
+
+  const activeLeadForLog = useMemo(() => {
+    if (!lastSubmittedLead) return null;
+    return leadsById[lastSubmittedLead.id] || lastSubmittedLead;
+  }, [lastSubmittedLead, leadsById]);
+
+  const activeDeliveryLog = activeLeadForLog
+    ? deliveryLogs[activeLeadForLog.id]
+    : null;
+
+  function handleGoToPhones() {
     setActiveTab('phones');
   }
 
   function handleReset() {
     resetDemo();
-    setThankYouBanner(null);
+    setModalPdfLead(null);
     setFormKey((k) => k + 1);
     setActiveTab('form');
   }
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#f4f6f5] text-slate-900">
-      {/* Page-wide faint diagonal repeating "The Dot" watermark (~6% opacity) */}
+      {/* Page-wide faint diagonal repeating logo watermark (~3% opacity) */}
       <div className="pointer-events-none fixed inset-0 z-0">
         <Watermark fixed tile={170} />
       </div>
@@ -103,6 +132,14 @@ export default function App() {
                         {unclaimedCount}
                       </span>
                     )}
+                    {tab.id === 'leads' && escalatedLeads.length > 0 && (
+                      <span
+                        aria-label={`${escalatedLeads.length} owner alerted`}
+                        className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white"
+                      >
+                        !
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -126,30 +163,30 @@ export default function App() {
             key={formKey}
             onSubmitEnquiry={submitEnquiry}
             onGoToPhones={handleGoToPhones}
+            latestPdfLead={activeLeadForLog}
           />
         )}
 
         {activeTab === 'phones' && (
           <div className="space-y-4">
-            {thankYouBanner && (
+            {escalatedLeads.length > 0 && (
               <div
-                role="status"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/95 px-4 py-3 text-sm text-emerald-950 shadow-2xs"
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-950 shadow-2xs"
               >
                 <p className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
-                  <span className="font-semibold text-[#075E54]">
-                    Thank you, {thankYouBanner.name}!
+                  <span className="font-bold text-red-800">
+                    No one claimed, owner alerted:
                   </span>{' '}
-                  Lead #{thankYouBanner.leadId} is saved and alerted to all 4
-                  staff phones below. Tap{' '}
-                  <span className="font-semibold">Claim lead</span> on any phone.
+                  {escalatedLeads.map((l) => l.id).join(', ')} went unclaimed
+                  for 10 seconds.
                 </p>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('form')}
-                  className="min-h-[44px] cursor-pointer rounded-md bg-white px-3 py-2 text-xs font-semibold text-[#075E54] ring-1 ring-emerald-300 hover:bg-emerald-100/60 sm:min-h-[32px] sm:px-2.5 sm:py-1"
+                  onClick={() => setActiveTab('leads')}
+                  className="min-h-[44px] cursor-pointer rounded-md bg-white px-3 py-2 text-xs font-semibold text-red-800 ring-1 ring-red-300 hover:bg-red-100/60 sm:min-h-[32px] sm:px-2.5 sm:py-1"
                 >
-                  New enquiry
+                  Open Owner View
                 </button>
               </div>
             )}
@@ -157,20 +194,29 @@ export default function App() {
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <h1 className="text-lg font-bold text-slate-900">
-                  Staff WhatsApp Phones (Sample Data)
+                  Staff WhatsApp Phones (5 Sample Staff)
                 </h1>
                 <p className="text-xs text-slate-600">
-                  First staff member to tap &ldquo;Claim lead&rdquo; owns the
-                  lead. Everyone else sees it is already taken.
+                  First staff member to tap &ldquo;Claim lead&rdquo; locks the
+                  Enquiry ID. The other 4 see who took it and when.
                 </p>
               </div>
-              <p className="text-xs text-slate-600 lg:hidden">
-                Swipe sideways to view all 4 phones &rarr;
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-xs text-slate-600 lg:hidden">
+                  Swipe sideways to view all 5 phones &rarr;
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('form')}
+                  className="min-h-[44px] cursor-pointer rounded-md bg-white px-3 py-2 text-xs font-semibold text-[#075E54] ring-1 ring-emerald-300 hover:bg-emerald-50 sm:min-h-[32px] sm:px-2.5 sm:py-1"
+                >
+                  New Google Form
+                </button>
+              </div>
             </div>
 
-            {/* Responsive: horizontal scroll on 390px, 4 phones side by side on 1280px */}
-            <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-3 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+            {/* Responsive: horizontal scroll on 390px, 5 phones side by side on 1280px */}
+            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-3 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
               {STAFF_MEMBERS.map((staff) => (
                 <PhoneFrame
                   key={staff.id}
@@ -179,14 +225,42 @@ export default function App() {
                   leadsById={leadsById}
                   isTyping={isTyping}
                   onClaim={claimLead}
+                  onOpenPdf={setModalPdfLead}
                 />
               ))}
             </div>
+
+            {/* Delivery Log Panel directly below the 5 phones */}
+            <DeliveryLogPanel
+              deliveryLog={activeDeliveryLog}
+              lead={activeLeadForLog}
+            />
           </div>
         )}
 
         {activeTab === 'leads' && <LeadList leads={leads} />}
       </main>
+
+      {/* PDF Attachment Preview Modal (when tapping a PDF card inside any phone) */}
+      {modalPdfLead && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`PDF attachment ${modalPdfLead.id}`}
+          onClick={() => setModalPdfLead(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-2xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto"
+          >
+            <PdfPreviewCard
+              lead={modalPdfLead}
+              onClose={() => setModalPdfLead(null)}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Mandatory Footer on every page */}
       <footer className="relative z-20 border-t border-slate-200 bg-white/95 py-3 text-center text-xs text-slate-600">
@@ -202,4 +276,3 @@ export default function App() {
     </div>
   );
 }
-

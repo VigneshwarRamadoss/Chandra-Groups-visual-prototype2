@@ -10,6 +10,7 @@ export default function PhoneFrame({
   leadsById,
   isTyping,
   onClaim,
+  onOpenPdf,
 }) {
   const scrollRef = useRef(null);
 
@@ -22,30 +23,32 @@ export default function PhoneFrame({
   return (
     <section
       aria-label={`${staff.label} phone — ${staff.name}`}
-      className="flex w-[290px] shrink-0 flex-col lg:w-full lg:min-w-0"
+      className="flex w-[275px] shrink-0 flex-col lg:w-full lg:min-w-0"
     >
       {/* Staff identity label above phone */}
-      <div className="mb-2 flex items-center justify-between px-1">
+      <div className="mb-2 flex items-center justify-between gap-1 px-0.5">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-900">
+          <p className="truncate text-xs font-semibold text-slate-900 xl:text-sm">
             {staff.label}: {staff.name}
           </p>
-          <p className="text-xs text-slate-600">{staff.phone} (sample)</p>
+          <p className="truncate text-[11px] text-slate-600">
+            {staff.phone} (sample)
+          </p>
         </div>
-        <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-[#075E54] ring-1 ring-emerald-200">
+        <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-[#075E54] ring-1 ring-emerald-200">
           {staff.label}
         </span>
       </div>
 
       {/* Phone outer bezel */}
-      <div className="relative flex h-[540px] flex-col overflow-hidden rounded-[28px] border-[5px] border-slate-800 bg-[#ECE5DD] shadow-lg">
-        {/* Faint diagonal repeating "The Dot" watermark inside every phone frame */}
+      <div className="relative flex h-[520px] flex-col overflow-hidden rounded-[26px] border-[5px] border-slate-800 bg-[#ECE5DD] shadow-lg">
+        {/* Faint diagonal repeating logo watermark inside every phone frame */}
         <div className="pointer-events-none absolute inset-0 z-20">
           <Watermark tile={110} />
         </div>
 
         {/* Phone status bar */}
-        <div className="relative z-10 flex items-center justify-between bg-[#054c44] px-4 py-1 text-[11px] font-medium text-white/95">
+        <div className="relative z-10 flex items-center justify-between bg-[#054c44] px-3.5 py-1 text-[11px] font-medium text-white/95">
           <span>9:41</span>
           <div className="flex items-center gap-1.5" aria-hidden="true">
             {/* Signal bars */}
@@ -87,12 +90,12 @@ export default function PhoneFrame({
           </svg>
 
           {/* Round business avatar */}
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#128C7E] text-xs font-bold text-white ring-1 ring-white/25">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#128C7E] text-[11px] font-bold text-white ring-1 ring-white/25">
             LA
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-semibold leading-tight">
+            <p className="truncate text-[13px] font-semibold leading-tight">
               Lead Alerts Desk
             </p>
             <p className="text-[11px] leading-tight text-emerald-100">
@@ -104,7 +107,7 @@ export default function PhoneFrame({
         {/* Chat Wallpaper & Messages */}
         <div
           ref={scrollRef}
-          className="wa-chat-bg relative z-10 flex-1 space-y-2.5 overflow-y-auto px-2.5 py-2.5"
+          className="wa-chat-bg relative z-10 flex-1 space-y-2.5 overflow-y-auto px-2 py-2.5"
         >
           {/* Date chip */}
           <div className="flex justify-center">
@@ -115,9 +118,9 @@ export default function PhoneFrame({
 
           {messages.length === 0 && !isTyping && (
             <div className="mt-10 flex justify-center">
-              <p className="max-w-[85%] rounded-lg bg-[#fff5c4]/90 px-3 py-2 text-center text-[12px] text-[#54656f] shadow-2xs">
-                Waiting for new lead alerts. Submit an enquiry on the form to see
-                the alert arrive here.
+              <p className="max-w-[90%] rounded-lg bg-[#fff5c4]/90 px-2.5 py-2 text-center text-[12px] text-[#54656f] shadow-2xs">
+                Waiting for alerts. Submit the Google Form to see the PDF alert
+                arrive here.
               </p>
             </div>
           )}
@@ -135,6 +138,7 @@ export default function PhoneFrame({
                   claimedBy={liveLead.claimedBy}
                   staffLabel={staff.label}
                   onClaim={() => onClaim(msg.leadId, staff.id)}
+                  onOpenPdf={onOpenPdf}
                 />
               );
             }
@@ -172,7 +176,7 @@ export default function PhoneFrame({
 
         {/* Bottom message bar (visual only) */}
         <div className="relative z-10 flex items-center gap-1.5 bg-[#f0f2f5] px-2 py-1.5">
-          <div className="flex-1 rounded-full bg-white px-3 py-1.5 text-[12px] text-[#8696a0]">
+          <div className="flex-1 truncate rounded-full bg-white px-2.5 py-1.5 text-[11px] text-[#54656f]">
             Tap &ldquo;Claim lead&rdquo; above
           </div>
           <div
@@ -196,4 +200,3 @@ export default function PhoneFrame({
     </section>
   );
 }
-
