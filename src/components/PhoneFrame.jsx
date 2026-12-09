@@ -13,6 +13,11 @@ export default function PhoneFrame({
   onOpenPdf,
 }) {
   const scrollRef = useRef(null);
+  const hasTemplateMessages = messages.some((m) => m.type === 'template');
+  const hasUnclaimedLead = messages.some(
+    (m) => m.type === 'template' && (leadsById[m.leadId] || m.lead).status !== 'Assigned'
+  );
+  const showClaimHint = !hasTemplateMessages || hasUnclaimedLead;
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -177,7 +182,7 @@ export default function PhoneFrame({
         {/* Bottom message bar (visual only) */}
         <div className="relative z-10 flex items-center gap-1.5 bg-[#f0f2f5] px-2 py-1.5">
           <div className="flex-1 truncate rounded-full bg-white px-2.5 py-1.5 text-[11px] text-[#54656f]">
-            Tap &ldquo;Claim lead&rdquo; above
+            {showClaimHint ? 'Tap "Claim lead" above' : '\u00A0'}
           </div>
           <div
             aria-hidden="true"

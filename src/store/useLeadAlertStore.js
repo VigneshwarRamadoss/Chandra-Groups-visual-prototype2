@@ -12,7 +12,7 @@ export const ESCALATION_SECONDS = 10;
 
 const INITIAL_LEADS = [
   {
-    id: '#104',
+    id: 'ENQ-0102',
     name: 'Kabir Sharma',
     phone: '+91 90000 10104',
     email: 'kabir.sample@example.invalid',
@@ -27,7 +27,7 @@ const INITIAL_LEADS = [
     ownerAlertedAt: null,
   },
   {
-    id: '#103',
+    id: 'ENQ-0101',
     name: 'Meera Kapoor',
     phone: '+91 90000 10103',
     email: 'meera.sample@example.invalid',

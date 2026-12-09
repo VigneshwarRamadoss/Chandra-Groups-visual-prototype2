@@ -38,6 +38,7 @@ export default function EnquiryForm({
         setErrors(result.errors);
       }
       if (result.duplicate) {
+        setThankYou(null);
         setDuplicateMessage(result.duplicateMessage);
       }
       return;
