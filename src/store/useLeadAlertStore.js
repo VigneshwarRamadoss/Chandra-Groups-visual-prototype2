@@ -1,58 +1,23 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 
-export const STAFF_MEMBERS = [
-  { id: 'staff-1', label: 'Staff 1', name: 'Aarav Mehta', phone: '+91 90000 00001' },
-  { id: 'staff-2', label: 'Staff 2', name: 'Priya Nair', phone: '+91 90000 00002' },
-  { id: 'staff-3', label: 'Staff 3', name: 'Rohan Verma', phone: '+91 90000 00003' },
-  { id: 'staff-4', label: 'Staff 4', name: 'Sneha Iyer', phone: '+91 90000 00004' },
-  { id: 'staff-5', label: 'Staff 5', name: 'Kavya Menon', phone: '+91 90000 00005' },
-];
-
-export const ESCALATION_SECONDS = 10;
-
-const INITIAL_LEADS = [
-  {
-    id: 'ENQ-0102',
-    name: 'Kabir Sharma',
-    phone: '+91 90000 10104',
-    email: 'kabir.sample@example.invalid',
-    subject: 'Product Demo',
-    message: 'Please share details for a product walkthrough.',
-    status: 'Assigned',
-    claimedBy: 'Staff 1',
-    claimedAt: 'Today, 9:41 AM',
-    time: 'Today, 9:40 AM',
-    dateTime: 'Today, 9:40 AM',
-    ownerAlerted: false,
-    ownerAlertedAt: null,
-  },
-  {
-    id: 'ENQ-0101',
-    name: 'Meera Kapoor',
-    phone: '+91 90000 10103',
-    email: 'meera.sample@example.invalid',
-    subject: 'Home Consultation',
-    message: 'Looking for a weekend consultation slot.',
-    status: 'Assigned',
-    claimedBy: 'Staff 2',
-    claimedAt: 'Yesterday, 4:16 PM',
-    time: 'Yesterday, 4:15 PM',
-    dateTime: 'Yesterday, 4:15 PM',
-    ownerAlerted: false,
-    ownerAlertedAt: null,
-  },
+export const OWNERS = [
+  { id: 'owner-1', label: 'Owner 1', phone: '+91 90000 00001' },
+  { id: 'owner-2', label: 'Owner 2', phone: '+91 90000 00002' },
+  { id: 'owner-3', label: 'Owner 3', phone: '+91 90000 00003' },
+  { id: 'owner-4', label: 'Owner 4', phone: '+91 90000 00004' },
+  { id: 'owner-5', label: 'Owner 5', phone: '+91 90000 00005' },
 ];
 
 function createEmptyChats() {
-  return STAFF_MEMBERS.reduce((acc, staff) => {
-    acc[staff.id] = [];
+  return OWNERS.reduce((acc, owner) => {
+    acc[owner.id] = [];
     return acc;
   }, {});
 }
 
 function createInitialDeliveryMap(time) {
-  return STAFF_MEMBERS.reduce((acc, staff) => {
-    acc[staff.id] = {
+  return OWNERS.reduce((acc, owner) => {
+    acc[owner.id] = {
       status: 'Sent',
       updatedAt: time,
     };
@@ -146,7 +111,7 @@ export function validateEnquiry({ name, phone, email, subject, message }) {
 }
 
 export function useLeadAlertStore() {
-  const [leads, setLeads] = useState(INITIAL_LEADS);
+  const [leads, setLeads] = useState([]);
   const [chats, setChats] = useState(createEmptyChats);
   const [deliveryLogs, setDeliveryLogs] = useState({});
   const [isTyping, setIsTyping] = useState(false);
@@ -157,13 +122,10 @@ export function useLeadAlertStore() {
   // Synchronous map for atomic single check-and-set claim logic: enquiryId -> { winner, claimedAt }
   const claimedByRef = useRef(new Map());
   const pendingTimersRef = useRef([]);
-  const escalationTimersRef = useRef(new Map());
 
   const clearAllTimers = useCallback(() => {
     pendingTimersRef.current.forEach((timerId) => clearTimeout(timerId));
     pendingTimersRef.current = [];
-    escalationTimersRef.current.forEach((timerId) => clearTimeout(timerId));
-    escalationTimersRef.current.clear();
   }, []);
 
   useEffect(() => {
@@ -211,8 +173,6 @@ export function useLeadAlertStore() {
       claimedAt: null,
       time: receivedTime,
       dateTime: receivedDateTime,
-      ownerAlerted: false,
-      ownerAlertedAt: null,
     };
 
     setLeads((prev) => [newLead, ...prev]);
@@ -223,12 +183,12 @@ export function useLeadAlertStore() {
         enquiryId,
         claimedBy: null,
         claimedAt: null,
-        perStaff: createInitialDeliveryMap(receivedTime),
+        perOwner: createInitialDeliveryMap(receivedTime),
       },
     }));
     setIsTyping(true);
 
-    // 1-second typing animation before alerts arrive on all 5 staff phones
+    // 1-second typing animation before alerts arrive on all 5 owner phones
     const deliverTimerId = setTimeout(() => {
       const deliveredTime = formatCurrentTime();
       setIsTyping(false);
@@ -236,10 +196,10 @@ export function useLeadAlertStore() {
       setDeliveryLogs((prev) => {
         const current = prev[enquiryId];
         if (!current) return prev;
-        const nextPerStaff = { ...current.perStaff };
-        for (const staff of STAFF_MEMBERS) {
-          if (nextPerStaff[staff.id]?.status === 'Sent') {
-            nextPerStaff[staff.id] = {
+        const nextPerOwner = { ...current.perOwner };
+        for (const owner of OWNERS) {
+          if (nextPerOwner[owner.id]?.status === 'Sent') {
+            nextPerOwner[owner.id] = {
               status: 'Delivered',
               updatedAt: deliveredTime,
             };
@@ -249,18 +209,18 @@ export function useLeadAlertStore() {
           ...prev,
           [enquiryId]: {
             ...current,
-            perStaff: nextPerStaff,
+            perOwner: nextPerOwner,
           },
         };
       });
 
       setChats((prevChats) => {
         const nextChats = { ...prevChats };
-        for (const staff of STAFF_MEMBERS) {
-          nextChats[staff.id] = [
-            ...prevChats[staff.id],
+        for (const owner of OWNERS) {
+          nextChats[owner.id] = [
+            ...prevChats[owner.id],
             {
-              id: `alert-${enquiryId}-${staff.id}`,
+              id: `alert-${enquiryId}-${owner.id}`,
               type: 'template',
               leadId: enquiryId,
               lead: newLead,
@@ -270,30 +230,6 @@ export function useLeadAlertStore() {
         }
         return nextChats;
       });
-
-      // Start 10-second demo escalation timer if still unclaimed
-      if (!claimedByRef.current.has(enquiryId)) {
-        const escalationTimerId = setTimeout(() => {
-          escalationTimersRef.current.delete(enquiryId);
-          if (claimedByRef.current.has(enquiryId)) return;
-
-          const alertedAt = formatCurrentTime();
-          setLeads((prevLeads) =>
-            prevLeads.map((lead) =>
-              lead.id === enquiryId && lead.status !== 'Assigned'
-                ? {
-                    ...lead,
-                    status: 'Owner Alerted',
-                    ownerAlerted: true,
-                    ownerAlertedAt: alertedAt,
-                  }
-                : lead
-            )
-          );
-        }, ESCALATION_SECONDS * 1000);
-
-        escalationTimersRef.current.set(enquiryId, escalationTimerId);
-      }
     }, 1000);
 
     pendingTimersRef.current.push(deliverTimerId);
@@ -302,9 +238,9 @@ export function useLeadAlertStore() {
   }, []);
 
   // Atomic check-and-set: checks if claimed and sets the winner in the exact same synchronous step
-  const claimLead = useCallback((enquiryId, staffId) => {
-    const staff = STAFF_MEMBERS.find((s) => s.id === staffId);
-    if (!staff) return { won: false, winner: null };
+  const claimLead = useCallback((enquiryId, ownerId) => {
+    const owner = OWNERS.find((o) => o.id === ownerId);
+    if (!owner) return { won: false, winner: null };
 
     const time = formatCurrentTime();
     const existingClaim = claimedByRef.current.get(enquiryId);
@@ -312,7 +248,7 @@ export function useLeadAlertStore() {
     if (existingClaim) {
       const { winner, claimedAt } = existingClaim;
       setChats((prevChats) => {
-        const currentMessages = prevChats[staffId] || [];
+        const currentMessages = prevChats[ownerId] || [];
         const takenText = `${enquiryId} is already taken by ${winner} at ${claimedAt}`;
         const alreadyHasTakenNotice = currentMessages.some(
           (msg) => msg.type === 'incoming' && msg.leadId === enquiryId && msg.text === takenText
@@ -324,7 +260,7 @@ export function useLeadAlertStore() {
         const additions = [];
         if (!alreadyTapped) {
           additions.push({
-            id: `out-${enquiryId}-${staffId}-${Date.now()}`,
+            id: `out-${enquiryId}-${ownerId}-${Date.now()}`,
             type: 'outgoing',
             leadId: enquiryId,
             text: 'Claim lead',
@@ -333,7 +269,7 @@ export function useLeadAlertStore() {
         }
         if (!alreadyHasTakenNotice) {
           additions.push({
-            id: `taken-${enquiryId}-${staffId}-${Date.now()}`,
+            id: `taken-${enquiryId}-${ownerId}-${Date.now()}`,
             type: 'incoming',
             leadId: enquiryId,
             text: takenText,
@@ -344,7 +280,7 @@ export function useLeadAlertStore() {
         if (additions.length === 0) return prevChats;
         return {
           ...prevChats,
-          [staffId]: [...currentMessages, ...additions],
+          [ownerId]: [...currentMessages, ...additions],
         };
       });
 
@@ -352,14 +288,7 @@ export function useLeadAlertStore() {
     }
 
     // Winner: set synchronously before any state update
-    claimedByRef.current.set(enquiryId, { winner: staff.label, claimedAt: time });
-
-    // Cancel pending 10-second owner escalation timer if still running
-    const pendingEscalation = escalationTimersRef.current.get(enquiryId);
-    if (pendingEscalation) {
-      clearTimeout(pendingEscalation);
-      escalationTimersRef.current.delete(enquiryId);
-    }
+    claimedByRef.current.set(enquiryId, { winner: owner.label, claimedAt: time });
 
     setLeads((prevLeads) =>
       prevLeads.map((lead) =>
@@ -367,7 +296,7 @@ export function useLeadAlertStore() {
           ? {
               ...lead,
               status: 'Assigned',
-              claimedBy: staff.label,
+              claimedBy: owner.label,
               claimedAt: time,
             }
           : lead
@@ -381,11 +310,11 @@ export function useLeadAlertStore() {
         ...prev,
         [enquiryId]: {
           ...current,
-          claimedBy: staff.label,
+          claimedBy: owner.label,
           claimedAt: time,
-          perStaff: {
-            ...current.perStaff,
-            [staffId]: {
+          perOwner: {
+            ...current.perOwner,
+            [ownerId]: {
               status: 'Claimed',
               updatedAt: time,
             },
@@ -396,9 +325,9 @@ export function useLeadAlertStore() {
 
     setChats((prevChats) => {
       const nextChats = { ...prevChats };
-      for (const member of STAFF_MEMBERS) {
+      for (const member of OWNERS) {
         const existing = prevChats[member.id] || [];
-        if (member.id === staffId) {
+        if (member.id === ownerId) {
           nextChats[member.id] = [
             ...existing,
             {
@@ -417,7 +346,7 @@ export function useLeadAlertStore() {
             },
           ];
         } else {
-          const takenText = `${enquiryId} is already taken by ${staff.label} at ${time}`;
+          const takenText = `${enquiryId} is already taken by ${owner.label} at ${time}`;
           const alreadyHasNotice = existing.some(
             (msg) => msg.type === 'incoming' && msg.leadId === enquiryId && msg.text === takenText
           );
@@ -438,7 +367,7 @@ export function useLeadAlertStore() {
       return nextChats;
     });
 
-    return { won: true, winner: staff.label, claimedAt: time };
+    return { won: true, winner: owner.label, claimedAt: time };
   }, []);
 
   const resetDemo = useCallback(() => {
@@ -446,7 +375,7 @@ export function useLeadAlertStore() {
     nextEnquiryNumRef.current = 1;
     submittedPhonesRef.current = new Set();
     claimedByRef.current = new Map();
-    setLeads(INITIAL_LEADS);
+    setLeads([]);
     setChats(createEmptyChats());
     setDeliveryLogs({});
     setIsTyping(false);

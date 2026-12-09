@@ -1,17 +1,15 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { STAFF_MEMBERS, useLeadAlertStore } from './store/useLeadAlertStore';
+import { OWNERS, useLeadAlertStore } from './store/useLeadAlertStore';
 import EnquiryForm from './components/EnquiryForm';
 import PhoneFrame from './components/PhoneFrame';
-import LeadList from './components/LeadList';
 import DeliveryLogPanel from './components/DeliveryLogPanel';
 import PdfPreviewCard from './components/PdfPreviewCard';
 import Logo from './components/Logo';
 import Watermark from './components/Watermark';
 
 const TABS = [
-  { id: 'form', label: 'Google Form' },
-  { id: 'phones', label: 'Staff Phones (5)' },
-  { id: 'leads', label: 'Owner View' },
+  { id: 'form', label: 'Enquiry Form' },
+  { id: 'phones', label: 'Owner Phones (5)' },
 ];
 
 export default function App() {
@@ -49,11 +47,6 @@ export default function App() {
 
   const unclaimedCount = useMemo(
     () => leads.filter((l) => l.status !== 'Assigned').length,
-    [leads]
-  );
-
-  const escalatedLeads = useMemo(
-    () => leads.filter((l) => l.ownerAlerted && l.status !== 'Assigned'),
     [leads]
   );
 
@@ -132,14 +125,6 @@ export default function App() {
                         {unclaimedCount}
                       </span>
                     )}
-                    {tab.id === 'leads' && escalatedLeads.length > 0 && (
-                      <span
-                        aria-label={`${escalatedLeads.length} owner alerted`}
-                        className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white"
-                      >
-                        !
-                      </span>
-                    )}
                   </button>
                 );
               })}
@@ -169,59 +154,37 @@ export default function App() {
 
         {activeTab === 'phones' && (
           <div className="space-y-4">
-            {escalatedLeads.length > 0 && (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-950 shadow-2xs"
-              >
-                <p className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
-                  <span className="font-bold text-red-800">
-                    No one claimed, owner alerted:
-                  </span>{' '}
-                  {escalatedLeads.map((l) => l.id).join(', ')} went unclaimed
-                  for 10 seconds.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('leads')}
-                  className="min-h-[44px] cursor-pointer rounded-md bg-white px-3 py-2 text-xs font-semibold text-red-800 ring-1 ring-red-300 hover:bg-red-100/60 sm:min-h-[32px] sm:px-2.5 sm:py-1"
-                >
-                  Open Owner View
-                </button>
-              </div>
-            )}
-
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <h1 className="text-lg font-bold text-slate-900">
-                  Staff WhatsApp Phones (5 Sample Staff)
+                  Owner WhatsApp Numbers
                 </h1>
                 <p className="text-xs text-slate-600">
-                  First staff member to tap &ldquo;Claim lead&rdquo; locks the
-                  Enquiry ID. The other 4 see who took it and when.
+                  First owner to tap &ldquo;Claim lead&rdquo; locks the Enquiry
+                  ID. The other 4 see who took it and when.
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <p className="text-xs text-slate-600 lg:hidden">
-                  Swipe sideways to view all 5 phones &rarr;
+                  Swipe sideways to view all 5 owner phones &rarr;
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveTab('form')}
                   className="min-h-[44px] cursor-pointer rounded-md bg-white px-3 py-2 text-xs font-semibold text-[#075E54] ring-1 ring-emerald-300 hover:bg-emerald-50 sm:min-h-[32px] sm:px-2.5 sm:py-1"
                 >
-                  New Google Form
+                  New Enquiry Form
                 </button>
               </div>
             </div>
 
             {/* Responsive: horizontal scroll on 390px, 5 phones side by side on 1280px */}
             <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-3 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
-              {STAFF_MEMBERS.map((staff) => (
+              {OWNERS.map((owner) => (
                 <PhoneFrame
-                  key={staff.id}
-                  staff={staff}
-                  messages={chats[staff.id] || []}
+                  key={owner.id}
+                  owner={owner}
+                  messages={chats[owner.id] || []}
                   leadsById={leadsById}
                   isTyping={isTyping}
                   onClaim={claimLead}
@@ -230,15 +193,13 @@ export default function App() {
               ))}
             </div>
 
-            {/* Delivery Log Panel directly below the 5 phones */}
+            {/* Delivery Log Panel directly below the 5 owner phones */}
             <DeliveryLogPanel
               deliveryLog={activeDeliveryLog}
               lead={activeLeadForLog}
             />
           </div>
         )}
-
-        {activeTab === 'leads' && <LeadList leads={leads} />}
       </main>
 
       {/* PDF Attachment Preview Modal (when tapping a PDF card inside any phone) */}

@@ -75,14 +75,15 @@ export default function EnquiryForm({
       <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm sm:p-8">
         <div className="mb-6">
           <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-[#075E54] ring-1 ring-emerald-200">
-            Google Form submission (simulated)
+            Enquiry Form Submission
           </span>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-            Google Form submission (simulated)
+            Enquiry Form
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Simulates a new client filling out your Google Form. Generates a
-            unique Enquiry ID, PDF preview, and alerts 5 staff phones.
+            Simulates a new client filling out your WhatsApp Enquiry Form.
+            Generates a unique Enquiry ID, PDF preview, and alerts 5 owner
+            phones.
           </p>
         </div>
 
@@ -96,8 +97,8 @@ export default function EnquiryForm({
             </p>
             <p className="mt-1 text-sm text-emerald-900">
               {thankYou.leadId
-                ? `Your Google Form submission (${thankYou.leadId}) has been recorded and a PDF summary was generated above.`
-                : 'Your Google Form submission has been received and our team will reach out shortly.'}
+                ? `Your WhatsApp Enquiry Form submission (${thankYou.leadId}) has been recorded and a PDF summary was generated above.`
+                : 'Your WhatsApp Enquiry Form submission has been received and our team will reach out shortly.'}
             </p>
           </div>
         )}
@@ -350,7 +351,7 @@ export default function EnquiryForm({
             type="submit"
             className="min-h-[44px] w-full cursor-pointer rounded-lg bg-[#075E54] px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#064e46] active:bg-[#05423b]"
           >
-            Submit Google Form
+            Submit Enquiry Form
           </button>
         </form>
       </div>

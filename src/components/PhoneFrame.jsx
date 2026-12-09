@@ -5,7 +5,7 @@ import Logo from './Logo';
 import Watermark from './Watermark';
 
 export default function PhoneFrame({
-  staff,
+  owner,
   messages,
   leadsById,
   isTyping,
@@ -27,21 +27,21 @@ export default function PhoneFrame({
 
   return (
     <section
-      aria-label={`${staff.label} phone — ${staff.name}`}
+      aria-label={`${owner.label} phone`}
       className="flex w-[275px] shrink-0 flex-col lg:w-full lg:min-w-0"
     >
-      {/* Staff identity label above phone */}
+      {/* Owner identity label above phone */}
       <div className="mb-2 flex items-center justify-between gap-1 px-0.5">
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold text-slate-900 xl:text-sm">
-            {staff.label}: {staff.name}
+            {owner.label}
           </p>
           <p className="truncate text-[11px] text-slate-600">
-            {staff.phone} (sample)
+            {owner.phone} (sample)
           </p>
         </div>
         <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-[#075E54] ring-1 ring-emerald-200">
-          {staff.label}
+          {owner.label}
         </span>
       </div>
 
@@ -124,8 +124,8 @@ export default function PhoneFrame({
           {messages.length === 0 && !isTyping && (
             <div className="mt-10 flex justify-center">
               <p className="max-w-[90%] rounded-lg bg-[#fff5c4]/90 px-2.5 py-2 text-center text-[12px] text-[#54656f] shadow-2xs">
-                Waiting for alerts. Submit the Google Form to see the PDF alert
-                arrive here.
+                Waiting for alerts. Submit the WhatsApp Enquiry Form to see the
+                PDF alert arrive here.
               </p>
             </div>
           )}
@@ -140,9 +140,8 @@ export default function PhoneFrame({
                   lead={liveLead}
                   time={msg.time}
                   isClaimed={isClaimed}
-                  claimedBy={liveLead.claimedBy}
-                  staffLabel={staff.label}
-                  onClaim={() => onClaim(msg.leadId, staff.id)}
+                  ownerLabel={owner.label}
+                  onClaim={() => onClaim(msg.leadId, owner.id)}
                   onOpenPdf={onOpenPdf}
                 />
               );

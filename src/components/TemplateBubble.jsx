@@ -4,8 +4,7 @@ export default function TemplateBubble({
   lead,
   time,
   isClaimed,
-  claimedBy,
-  staffLabel,
+  ownerLabel,
   onClaim,
   onOpenPdf,
 }) {
@@ -41,7 +40,7 @@ export default function TemplateBubble({
                 {lead.id}.pdf
               </p>
               <p className="truncate text-[11px] text-[#54656f]">
-                Google Form submission &bull; Tap to view
+                Enquiry Form Submission &bull; Tap to view
               </p>
             </div>
           </button>
@@ -52,8 +51,8 @@ export default function TemplateBubble({
 
           <div className="mt-1 space-y-0.5 text-[13px] text-[#111b21]">
             <p className="break-words [overflow-wrap:anywhere] text-[#3b4a54]">
-              Google Form submission (simulated) attached. Tap the PDF for full
-              details or claim below.
+              Enquiry Form Submission attached. Tap the PDF for full details or
+              claim below.
             </p>
             <p className="pt-0.5 text-[12px] text-[#54656f]">
               Received: {time}
@@ -71,7 +70,7 @@ export default function TemplateBubble({
             type="button"
             onClick={onClaim}
             data-claim-lead={lead.id}
-            data-staff-label={staffLabel}
+            data-owner-label={ownerLabel}
             className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-b-lg border-t border-[#e9edef] bg-white px-2.5 py-2.5 text-[13.5px] font-semibold text-[#00A5F4] shadow-xs transition-colors hover:bg-[#f0f9ff] active:bg-[#e0f2fe]"
           >
             <svg

@@ -1,5 +1,5 @@
 import React from 'react';
-import { STAFF_MEMBERS } from '../store/useLeadAlertStore';
+import { OWNERS } from '../store/useLeadAlertStore';
 
 const STATUS_STYLES = {
   Sent: 'bg-slate-100 text-slate-700 ring-slate-200',
@@ -18,8 +18,8 @@ export default function DeliveryLogPanel({ deliveryLog, lead }) {
           <div>
             <h2 className="text-sm font-bold text-slate-900">Delivery Log</h2>
             <p className="text-xs text-slate-600">
-              Submit a Google Form submission (simulated) to track Sent,
-              Delivered, and Claimed status across all 5 staff phones.
+              Submit a WhatsApp Enquiry Form to track Sent, Delivered, and
+              Claimed status across all 5 owner phones.
             </p>
           </div>
         </div>
@@ -38,7 +38,7 @@ export default function DeliveryLogPanel({ deliveryLog, lead }) {
             Delivery Log — {lead.id}
           </h2>
           <p className="text-xs text-slate-600">
-            Per-staff alert status for this enquiry (simulated).
+            Per-owner alert status for this enquiry (simulated).
           </p>
         </div>
 
@@ -46,10 +46,6 @@ export default function DeliveryLogPanel({ deliveryLog, lead }) {
           {deliveryLog.claimedBy ? (
             <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-[#075E54] ring-1 ring-emerald-200">
               Claimed by {deliveryLog.claimedBy} at {deliveryLog.claimedAt}
-            </span>
-          ) : lead.ownerAlerted ? (
-            <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-red-700 ring-1 ring-red-200">
-              No one claimed, owner alerted ({lead.ownerAlertedAt})
             </span>
           ) : (
             <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-amber-800 ring-1 ring-amber-200">
@@ -60,8 +56,8 @@ export default function DeliveryLogPanel({ deliveryLog, lead }) {
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
-        {STAFF_MEMBERS.map((staff) => {
-          const entry = deliveryLog.perStaff?.[staff.id] || {
+        {OWNERS.map((owner) => {
+          const entry = deliveryLog.perOwner?.[owner.id] || {
             status: 'Sent',
             updatedAt: lead.time,
           };
@@ -70,15 +66,15 @@ export default function DeliveryLogPanel({ deliveryLog, lead }) {
 
           return (
             <div
-              key={staff.id}
+              key={owner.id}
               className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2"
             >
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold text-slate-900">
-                  {staff.label}
+                  {owner.label}
                 </p>
                 <p className="truncate text-[11px] text-slate-600">
-                  {staff.name}
+                  {owner.phone}
                 </p>
               </div>
               <div className="shrink-0 text-right">
@@ -98,4 +94,3 @@ export default function DeliveryLogPanel({ deliveryLog, lead }) {
     </section>
   );
 }
-

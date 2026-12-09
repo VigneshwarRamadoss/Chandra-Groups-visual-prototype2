@@ -35,7 +35,7 @@ export default function PdfPreviewCard({ lead, onViewPhones, onClose }) {
       <div className="space-y-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-1 border-b border-slate-100 pb-2.5 text-xs text-slate-600">
           <span className="font-medium text-slate-800">
-            Google Form submission (simulated)
+            Enquiry Form Submission
           </span>
           <span>{lead.dateTime || lead.time}</span>
         </div>
@@ -98,7 +98,7 @@ export default function PdfPreviewCard({ lead, onViewPhones, onClose }) {
                   onClick={onViewPhones}
                   className="min-h-[44px] cursor-pointer rounded-lg bg-[#075E54] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#064e46] active:bg-[#05423b]"
                 >
-                  View 5 Staff Phones
+                  View 5 Owner Phones
                 </button>
               )}
               {onClose && (
@@ -117,4 +117,3 @@ export default function PdfPreviewCard({ lead, onViewPhones, onClose }) {
     </div>
   );
 }
-
